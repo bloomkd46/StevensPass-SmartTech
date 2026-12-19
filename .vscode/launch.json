@@ -4,7 +4,7 @@
   "configurations": [
     {
       "name": "Serve",
-      "type": "msedge",
+      "type": "editor-browser",
       "request": "launch",
       "preLaunchTask": "npm: start",
       "postDebugTask": "terminate: start",

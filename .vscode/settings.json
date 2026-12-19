@@ -1,5 +1,11 @@
 {
   "cSpell.words": [
     "isbot"
-  ]
+  ],
+  "css.styleSheets": [
+    "node_modules/bootstrap/dist/css/bootstrap.css",
+    "src/*.scss",
+    "**/${fileBasenameNoExtension}.scss",
+    "node_modules/bootstrap-icons/font/bootstrap-icons.css"
+  ],
 }

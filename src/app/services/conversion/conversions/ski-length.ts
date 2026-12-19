@@ -5,10 +5,10 @@ export class SkiLength {
   fromHeight(height: string): number | null {
     return this.heightSkiLengthFactors[height] || null;
   }
-  fromHeightRange(minHeight: string, maxHeight: string): number[] | null {
+  fromHeightRange(heightRange: string): number[] | null {
     const skiLengths: number[] = [];
-    const minHeightParsed = this.parseHeight(minHeight);
-    const maxHeightParsed = this.parseHeight(maxHeight);
+    const minHeightParsed = this.parseHeight(heightRange.split('-')[0].trim());
+    const maxHeightParsed = this.parseHeight(heightRange.split('-')[1].trim());
 
     if (!minHeightParsed || !maxHeightParsed) {
       return null;
@@ -23,6 +23,14 @@ export class SkiLength {
       }
     }
     return skiLengths.length > 0 ? skiLengths : null;
+  }
+  toHeight(skiLength: number): string | null {
+    for (const height in this.heightSkiLengthFactors) {
+      if (this.heightSkiLengthFactors[height] === skiLength) {
+        return height;
+      }
+    }
+    return null;
   }
 
   /**
