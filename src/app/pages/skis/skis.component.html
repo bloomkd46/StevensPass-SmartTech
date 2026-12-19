@@ -19,17 +19,13 @@
             </div>
           </div>
           <div class="mb-2">
-            <label for="min-height" class="form-label">Height</label>
-            <div class="input-group has-validation">
-              <select class="form-select" [class.is-invalid]="skierForm.minHeight().invalid()" id="min-height"
-                aria-describedby="heightFeedback" [formField]="skierForm.minHeight"> @for (height of minHeightOptions(); track $index) {
-                <option [value]="height">{{ height }}</option> } </select>
-              <span class="input-group-text" id="inputGroupPrepend3">-</span>
-              <select class="form-select" [class.is-invalid]="skierForm.maxHeight().invalid()" id="max-height"
-                aria-describedby="heightFeedback" [formField]="skierForm.maxHeight"> @for (height of maxHeightOptions(); track $index) {
-                <option [value]="height">{{ height }}</option> } </select>
-              <div id="heightFeedback" class="invalid-feedback"> @for (error of [...skierForm.minHeight().errors(),
-                ...skierForm.maxHeight().errors()]; track $index) {<p class="my-0">{{ error.message }}</p> } </div>
+            <div class="mb-2">
+              <label for="height" class="form-label">Height</label>
+              <select class="form-select" [class.is-invalid]="skierForm.heightRange().invalid()" id="height"
+                aria-describedby="heightFeedback" [formField]="skierForm.heightRange"> @for (heightRange of heightRanges; track $index) {
+                <option [value]="heightRange">{{ heightRange }}</option> } </select>
+              <div id="heightFeedback" class="invalid-feedback"> @for (error of skierForm.heightRange().errors(); track $index) { <p
+                  class="my-0">{{ error.message }}</p> } </div>
             </div>
             <div class="mb-2">
               <label for="weight" class="form-label">Weight</label>
@@ -48,12 +44,13 @@
                   [value]="shoeSize">{{ shoeSize }}
                 </option> } </select>
               <input type="number" class="form-control" [class.is-invalid]="skierForm.shoeSize().invalid()" id="shoe-size"
-                [formField]="skierForm.shoeSize">
+                [formField]="skierForm.shoeSize" #shoeSizeInput>
               <select class="form-select" [class.is-invalid]="skierForm.shoeType().invalid()" id="shoe-size-select"
                 aria-describedby="shoeSizeFeedback" [formField]="skierForm.shoeType">
                 <option value="mens">Mens</option>
                 <option value="womens">Womens</option>
                 <option value="youth">Youth</option>
+                <option value="mondo">Mondo</option>
               </select>
               <div id="shoeSizeFeedback" class="invalid-feedback"> @for (error of [...skierForm.shoeSize().errors(),
                 ...skierForm.shoeType().errors()]; track $index) { <p class="my-0">{{ error.message }}</p> } </div>
@@ -93,7 +90,7 @@
             <div class="input-group has-validation">
               <div class="form-floating" [class.is-invalid]="bootSize().errMsg" [class.is-valid]="bootSize().value">
                 <input type="text" class="form-control" [class.is-invalid]="bootSize().errMsg" [class.is-valid]="bootSize().value"
-                  id="bootSize" disabled [value]="bootSize().value">
+                  id="bootSize" readonly [value]="bootSize().value" (click)="editBootSize(); shoeSizeInput.focus()" [disabled]="bootSize().errMsg">
                 <label for="bootSize">Boot Size</label>
               </div>
               <div class="form-floating">
@@ -111,11 +108,12 @@
           </div>
           <div class="mb-2">
             <label for="age" class="form-label h3">Skis:</label>
-            <div class="text-start ms-5"> @for (length of skiLengths(); track $index) { <div class="form-check">
+            <div class="ms-5 text-start"> @for (length of skiLengths(); track $index) { <div class="form-check">
                 <input type="radio" class="form-check-input" [class.is-valid]="length.recommended" id="validationFormCheck3"
-                  name="radio-stacked" [checked]="length.recommended">
+                  name="radio-stacked" [checked]="length.recommended" >
                 <label class="form-check-label" for="validationFormCheck3">{{length.value}}</label>
-                <div class="valid-feedback my-0">{{length.recommended}}</div>
+                <div class="my-0 valid-feedback">{{length.recommended}}</div>
+                <div class="my-0 text-warning">{{length.warning}}</div>
               </div> } @if(!skiLengths()?.length){<div class="form-check">
                 <input type="radio" class="form-check-input is-invalid" id="validationFormCheck3" name="radio-stacked" required>
                 <label class="form-check-label" for="validationFormCheck3">Height required </label>

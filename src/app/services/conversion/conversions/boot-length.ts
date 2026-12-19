@@ -18,6 +18,12 @@ export class BootLength {
           return attemptedSize;
         }
       }
+      while (attemptedSize > bootSizes[0]) {
+        attemptedSize -= 0.5;
+        if (bootSizes.includes(attemptedSize)) {
+          return attemptedSize;
+        }
+      }
     }
     return null;
   }

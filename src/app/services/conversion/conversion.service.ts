@@ -18,6 +18,7 @@ export class ConversionService {
   public dimValue = new DimValue();
 
   public getWeightRanges = () => this.dimCode.getWeightRanges();
+  public getHeightRanges = () => this.dimCode.getHeightRanges();
   public getHeights = () => this.skiLength.getHeights();
   public getShoeSizes = (sizeType: ShoeType) => this.bootSize.getShoeSizes(sizeType);
 }

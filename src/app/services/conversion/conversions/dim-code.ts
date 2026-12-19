@@ -1,4 +1,5 @@
 import weightRangeDimCode from '../../../conversions/weight-dim.json';
+import heightRangeDimCode from '../../../conversions/height-dim.json';
 
 export class DimCode {
   private weightRangeDimCodeFactors: WeightRangeDimCodeType = weightRangeDimCode;
@@ -7,6 +8,14 @@ export class DimCode {
   }
   getWeightRanges(): string[] {
     return Object.keys(this.weightRangeDimCodeFactors);
+  }
+
+  private heightRangeDimCodeFactors: HeightRangeDimCodeType = heightRangeDimCode;
+  fromHeightRange(heightRange: string): string | null {
+    return this.heightRangeDimCodeFactors[heightRange] || null;
+  }
+  getHeightRanges(): string[] {
+    return Object.keys(this.heightRangeDimCodeFactors);
   }
 
   /**
@@ -37,4 +46,9 @@ export class DimCode {
 type WeightRangeDimCodeType = {
   /** The key is a weight range converted to a string and the value is the corresponding dimension code */
   [weightRange: string]: string;
+};
+
+type HeightRangeDimCodeType = {
+  /** The key is a height range converted to a string and the value is the corresponding dimension code */
+  [heightRange: string]: string;
 };
