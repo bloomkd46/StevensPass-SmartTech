@@ -44,12 +44,13 @@
                   [value]="shoeSize">{{ shoeSize }}
                 </option> } </select>
               <input type="number" class="form-control" [class.is-invalid]="skierForm.shoeSize().invalid()" id="shoe-size"
-                [formField]="skierForm.shoeSize">
+                [formField]="skierForm.shoeSize" #shoeSizeInput>
               <select class="form-select" [class.is-invalid]="skierForm.shoeType().invalid()" id="shoe-size-select"
                 aria-describedby="shoeSizeFeedback" [formField]="skierForm.shoeType">
                 <option value="mens">Mens</option>
                 <option value="womens">Womens</option>
                 <option value="youth">Youth</option>
+                <option value="mondo">Mondo</option>
               </select>
               <div id="shoeSizeFeedback" class="invalid-feedback"> @for (error of [...skierForm.shoeSize().errors(),
                 ...skierForm.shoeType().errors()]; track $index) { <p class="my-0">{{ error.message }}</p> } </div>
@@ -89,7 +90,7 @@
             <div class="input-group has-validation">
               <div class="form-floating" [class.is-invalid]="bootSize().errMsg" [class.is-valid]="bootSize().value">
                 <input type="text" class="form-control" [class.is-invalid]="bootSize().errMsg" [class.is-valid]="bootSize().value"
-                  id="bootSize" disabled [value]="bootSize().value">
+                  id="bootSize" readonly [value]="bootSize().value" (click)="editBootSize(); shoeSizeInput.focus()" [disabled]="bootSize().errMsg">
                 <label for="bootSize">Boot Size</label>
               </div>
               <div class="form-floating">

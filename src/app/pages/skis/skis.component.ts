@@ -235,4 +235,9 @@ export class SkisComponent {
     }
     return { code: dimCode + dimSubCode, value: dimValue, adjustments };
   });
+
+  editBootSize() {
+    this.skierForm.shoeSize().value.set(this.bootSize().value?.toString() || '');
+    this.skierForm.shoeType().value.set(ShoeType.Mondo);
+  }
 }
