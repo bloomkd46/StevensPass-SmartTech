@@ -1,6 +1,6 @@
 import { isDevMode } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { browserTracingIntegration, feedbackIntegration, init, replayIntegration } from '@sentry/angular';
+import { browserTracingIntegration, feedbackIntegration, init, replayIntegration, webVitalsIntegration } from '@sentry/angular';
 import { AppComponent } from './app/app.component';
 import { appConfig } from './app/app.config';
 
@@ -10,7 +10,6 @@ init({
   dsn: "https://51751bdfbfcf7b67fabd22bd0121e7da@o4510905152045056.ingest.us.sentry.io/4510905155387392",
   // Adds request headers and IP for users, for more info visit:
   // https://docs.sentry.io/platforms/javascript/guides/angular/configuration/options/#sendDefaultPii
-  sendDefaultPii: true,
   integrations: [
     // Registers and configures the Tracing integration,
     // which automatically instruments your application to monitor its
@@ -29,7 +28,7 @@ init({
     feedbackIntegration({
       // Additional SDK configuration goes in here, for example:
       colorScheme: 'system',
-    })
+    }),
   ],
   // Set tracesSampleRate to 1.0 to capture 100%
   // of transactions for tracing.

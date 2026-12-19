@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { form, FormField, max, min, required, validate, type FieldTree } from '@angular/forms/signals';
+import { form, FormField, required, validate, type FieldTree } from '@angular/forms/signals';
 import { RouterLink } from "@angular/router";
 import { metrics, Span, startInactiveSpan } from '@sentry/angular';
 import { ConversionService } from '../../services/conversion/conversion.service';
@@ -25,9 +25,23 @@ export class SkisComponent {
   private skierModel = signal(this.initialSkierModel);
   public skierForm = form(this.skierModel, (schemaPath) => {
     required(schemaPath.age, { message: 'Age is required to calculate dims' });
-    min(schemaPath.age, 3, { message: 'Minimum ski school age is 3' });
-    max(schemaPath.age, 14, { message: 'Maximum ski school age is 14 (support for older skiers is experimental)' });
-
+    validate(schemaPath.age, ({ value }) => {
+      const ageValue = value();
+      if (ageValue === null || ageValue === undefined || ageValue === '') {
+        return null; // Let the required validator handle this case
+      }
+      const ageNumber = Number(ageValue);
+      if (isNaN(ageNumber)) {
+        return { kind: 'invalid', message: 'Age must be a number' };
+      }
+      if (ageNumber < 3) {
+        return { kind: 'invalid', message: 'Minimum ski school age is 3' };
+      }
+      if (ageNumber > 14) {
+        return { kind: 'invalid', message: 'Maximum ski school age is 14 (support for older skiers is experimental)' };
+      }
+      return null;
+    });
     required(schemaPath.heightRange, { message: 'Height range is required to calculate dims and ski length options' });
     required(schemaPath.weightRange, { message: 'Weight range is required to calculate dims' });
     required(schemaPath.shoeSize, { message: 'Shoe size is required to calculate boot size and dims' });

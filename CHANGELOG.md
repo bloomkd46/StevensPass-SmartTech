@@ -1,3 +1,7 @@
+## 1.2.1
+
+- Dependency Updates
+
 ## 1.2.0
 
 - Improved the Ski Calculation algorithm
