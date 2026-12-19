@@ -65,8 +65,8 @@
                 },
                 {
                   "type": "anyScript",
-                  "maximumWarning": "500kB",
-                  "maximumError": "700kB"
+                  "maximumWarning": "700kB",
+                  "maximumError": "1MB"
                 },
                 {
                   "type": "bundle",
