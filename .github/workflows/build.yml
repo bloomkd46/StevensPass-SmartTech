@@ -25,6 +25,9 @@ jobs:
       - name: Install dependencies
         run: yarn install
 
+      - name: Test calculator
+        run: yarn test
+
       - name: Build Project
         env:
           FORCE_COLOR: 3
