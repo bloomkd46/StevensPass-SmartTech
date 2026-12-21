@@ -83,10 +83,16 @@ export class SkisComponent {
       const shoeTypeTouched = this.skierForm.shoeType().touched();
       if (!shoeTypeTouched) {
         const shoeSize = Number(this.skierForm.shoeSize().value());
-        if (shoeSize && shoeSize >= 8 && shoeSize <= 13.5) {
-          const age = Number(this.skierForm.age().value());
-          if (age <= 10) {
-            this.skierForm.shoeType().value.set(ShoeType.Youth);
+        if (shoeSize) {
+          if (shoeSize >= 8 && shoeSize <= 13.5) {
+            const age = Number(this.skierForm.age().value());
+            if (age <= 10) {
+              this.skierForm.shoeType().value.set(ShoeType.Youth);
+            }
+          } else if (shoeSize > 16) {
+            this.skierForm.shoeType().value.set(ShoeType.Mondo);
+          } else if (this.skierForm.shoeType().value() === ShoeType.Mondo) {
+            this.skierForm.shoeType().value.set(ShoeType.Mens);
           }
         }
       }
