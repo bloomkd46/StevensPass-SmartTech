@@ -1,3 +1,7 @@
+## 1.3.1
+
+- Resetting the form now auto scrolls back to the top of the form
+
 ## 1.3.0
 
 - 2026-27 Season Update!
