@@ -107,7 +107,7 @@ export class SkisComponent {
         inputDurationSpan.end();
         if (startTime !== undefined) {
           const duration = Date.now() - startTime;
-          metrics.distribution('skis_form_input_duration', duration, { unit: 'milliseconds' });
+          metrics.distribution('skis_form_input_duration', duration / 1000, { unit: 'seconds' });
         }
         inputDurationSpan = undefined;
         metrics.count('skis_form_completed', 1);
