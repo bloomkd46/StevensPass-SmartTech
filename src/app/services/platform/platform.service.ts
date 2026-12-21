@@ -1,5 +1,6 @@
-import { isPlatformServer, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser, isPlatformServer } from '@angular/common';
 import { inject, Injectable, isDevMode, PLATFORM_ID } from '@angular/core';
+import { version } from '../../../../package.json';
 
 @Injectable({
   providedIn: 'root',
@@ -13,4 +14,5 @@ export class PlatformService {
   //public isBot = this.isBrowser && isbot(navigator.userAgent);
   public isDev = isDevMode();
 
+  public version = version;
 }

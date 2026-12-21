@@ -1,3 +1,12 @@
+## 1.3.0
+
+- 2026-27 Season Update!
+  - Updated ski length options based off of the new tech sheets
+  - Updated shoe size ranges based off of the new tech sheets
+- Improved ski length matching and recommendations
+- Updated she type to guess if a size is Mondo
+- Added current version to the footer
+
 ## 1.2.1
 
 - Dependency Updates
