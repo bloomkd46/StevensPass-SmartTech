@@ -163,6 +163,27 @@ export class SkisComponent {
           lengths[lengths.length - 1].recommended = 'Recommended based off of skier type'; // Recommend the longest ski for more advanced skiers
         } else if (lengthOptions.length === 1) {
           lengths[0].recommended = 'Only compatible ski length for this height range'; // Recommend the only compatible ski length for beginner skiers
+        } else {
+          const fullOverlapLengths = this.conversionService.skiLength.fromHeightRange(heightRange, 'full');
+          if (fullOverlapLengths?.length === 1) {
+            lengths = lengths.map(length => {
+              if (fullOverlapLengths.includes(Number(length.value))) {
+                return { ...length, recommended: 'This length\'s height range fully overlaps with the skier\'s height range' };
+              }
+              return length;
+            });
+          } else if (!fullOverlapLengths?.length) {
+            const partialOverlapLengths = this.conversionService.skiLength.fromHeightRange(heightRange, 'partial');
+            if (partialOverlapLengths?.length === 1) {
+              lengths = lengths.map(length => {
+                if (partialOverlapLengths.includes(Number(length.value))) {
+                  return { ...length, recommended: 'This length\'s height range has the most overlap with the skier\'s height range' };
+                }
+                return length;
+              });
+            }
+          }
+
         }
       } else {
         const lowerHeightRange = this.conversionService.getHeightRanges()[this.conversionService.getHeightRanges().indexOf(heightRange) - 1];
