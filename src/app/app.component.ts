@@ -22,4 +22,5 @@ export class AppComponent implements OnInit {
       }
     }
   }
+  public version = this.platformService.version;
 }

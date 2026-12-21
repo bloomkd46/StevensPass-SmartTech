@@ -3,9 +3,10 @@ import heightSkiLength from '../../../conversions/height-skiLength.json';
 export class SkiLength {
   private heightSkiLengthFactors: HeightSkiLengthType = heightSkiLength;
   fromHeight(height: string): number | null {
-    return this.heightSkiLengthFactors[height] || null;
+    const foundHeight = Object.keys(this.heightSkiLengthFactors).find(key => key.includes(height));
+    return foundHeight ? this.heightSkiLengthFactors[foundHeight] : null;
   }
-  fromHeightRange(heightRange: string): number[] | null {
+  fromHeightRange(heightRange: string, requiredOverlap?: 'full' | 'partial'): number[] | null {
     const skiLengths: number[] = [];
     const minHeightParsed = this.parseHeight(heightRange.split('-')[0].trim());
     const maxHeightParsed = this.parseHeight(heightRange.split('-')[1].trim());
@@ -15,11 +16,27 @@ export class SkiLength {
     }
     const minHeightInches = this.toInches(minHeightParsed!)!;
     const maxHeightInches = this.toInches(maxHeightParsed!)!;
-    for (const height in this.heightSkiLengthFactors) {
-      const heightParsed = this.parseHeight(height)!;
-      const heightInches = this.toInches(heightParsed)!;
-      if (heightInches >= minHeightInches && heightInches <= maxHeightInches) {
-        skiLengths.push(this.heightSkiLengthFactors[height]);
+    for (const heightRange in this.heightSkiLengthFactors) {
+      const minSkiHeight = heightRange.split('-')[0].trim();
+      const maxSkiHeight = heightRange.split('-')[1].trim();
+      const minSkiHeightParsed = this.parseHeight(minSkiHeight);
+      const maxSkiHeightParsed = this.parseHeight(maxSkiHeight);
+
+      if (maxSkiHeightParsed && minSkiHeightParsed) {
+        const maxSkiHeightInches = this.toInches(maxSkiHeightParsed)!;
+        const minSkiHeightInches = this.toInches(minSkiHeightParsed)!;
+
+        if (minSkiHeightInches >= minHeightInches && maxSkiHeightInches <= maxHeightInches) {
+          skiLengths.push(this.heightSkiLengthFactors[heightRange]);
+        } else if (minHeightInches >= minSkiHeightInches && minHeightInches <= maxSkiHeightInches && !requiredOverlap) {
+          skiLengths.push(this.heightSkiLengthFactors[heightRange]);
+        } else if (maxHeightInches >= minSkiHeightInches && maxHeightInches <= maxSkiHeightInches && !requiredOverlap) {
+          skiLengths.push(this.heightSkiLengthFactors[heightRange]);
+        } else if (minHeightInches > minSkiHeightInches && minHeightInches < maxSkiHeightInches && requiredOverlap === 'partial') {
+          skiLengths.push(this.heightSkiLengthFactors[heightRange]);
+        } else if (maxHeightInches > minSkiHeightInches && maxHeightInches < maxSkiHeightInches && requiredOverlap === 'partial') {
+          skiLengths.push(this.heightSkiLengthFactors[heightRange]);
+        }
       }
     }
     return skiLengths.length > 0 ? skiLengths : null;

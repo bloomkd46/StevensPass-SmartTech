@@ -83,10 +83,16 @@ export class SkisComponent {
       const shoeTypeTouched = this.skierForm.shoeType().touched();
       if (!shoeTypeTouched) {
         const shoeSize = Number(this.skierForm.shoeSize().value());
-        if (shoeSize && shoeSize >= 8 && shoeSize <= 13.5) {
-          const age = Number(this.skierForm.age().value());
-          if (age <= 10) {
-            this.skierForm.shoeType().value.set(ShoeType.Youth);
+        if (shoeSize) {
+          if (shoeSize >= 8 && shoeSize <= 13.5) {
+            const age = Number(this.skierForm.age().value());
+            if (age <= 10) {
+              this.skierForm.shoeType().value.set(ShoeType.Youth);
+            }
+          } else if (shoeSize > 16) {
+            this.skierForm.shoeType().value.set(ShoeType.Mondo);
+          } else if (this.skierForm.shoeType().value() === ShoeType.Mondo) {
+            this.skierForm.shoeType().value.set(ShoeType.Mens);
           }
         }
       }
@@ -107,7 +113,7 @@ export class SkisComponent {
         inputDurationSpan.end();
         if (startTime !== undefined) {
           const duration = Date.now() - startTime;
-          metrics.distribution('skis_form_input_duration', duration, { unit: 'milliseconds' });
+          metrics.distribution('skis_form_input_duration', duration / 1000, { unit: 'seconds' });
         }
         inputDurationSpan = undefined;
         metrics.count('skis_form_completed', 1);
@@ -163,6 +169,27 @@ export class SkisComponent {
           lengths[lengths.length - 1].recommended = 'Recommended based off of skier type'; // Recommend the longest ski for more advanced skiers
         } else if (lengthOptions.length === 1) {
           lengths[0].recommended = 'Only compatible ski length for this height range'; // Recommend the only compatible ski length for beginner skiers
+        } else {
+          const fullOverlapLengths = this.conversionService.skiLength.fromHeightRange(heightRange, 'full');
+          if (fullOverlapLengths?.length === 1) {
+            lengths = lengths.map(length => {
+              if (fullOverlapLengths.includes(Number(length.value))) {
+                return { ...length, recommended: 'This length\'s height range fully overlaps with the skier\'s height range' };
+              }
+              return length;
+            });
+          } else if (!fullOverlapLengths?.length) {
+            const partialOverlapLengths = this.conversionService.skiLength.fromHeightRange(heightRange, 'partial');
+            if (partialOverlapLengths?.length === 1) {
+              lengths = lengths.map(length => {
+                if (partialOverlapLengths.includes(Number(length.value))) {
+                  return { ...length, recommended: 'This length\'s height range has the most overlap with the skier\'s height range' };
+                }
+                return length;
+              });
+            }
+          }
+
         }
       } else {
         const lowerHeightRange = this.conversionService.getHeightRanges()[this.conversionService.getHeightRanges().indexOf(heightRange) - 1];

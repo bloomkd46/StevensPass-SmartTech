@@ -1,7 +1,7 @@
 {
   "name": "stevens-pass-smart-tech",
   "productName": "SmartTech",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -11,7 +11,8 @@
     "deploy": "ts-node ./scripts/deploy.ts",
     "pull-check": "ts-node ./scripts/check.ts",
     "release": "ts-node ./scripts/release.ts",
-    "sentry:sourcemaps": "sentry-cli sourcemaps inject ./dist/stevens-pass-smart-tech/browser && sentry-cli sourcemaps upload --release \"SmartTech@$npm_package_version\" ./dist/stevens-pass-smart-tech/browser"
+    "sentry:sourcemaps": "sentry-cli sourcemaps inject ./dist/stevens-pass-smart-tech/browser && sentry-cli sourcemaps upload --release \"SmartTech@$npm_package_version\" ./dist/stevens-pass-smart-tech/browser",
+    "test": "ng test --watch=false"
   },
   "private": true,
   "dependencies": {
@@ -42,10 +43,12 @@
     "add": "^2.0.6",
     "axios": "^1.13.5",
     "firebase": "^13.5.1",
+    "jsdom": "^29.1.1",
     "semver": "^7.7.4",
     "simple-git": "^3.32.2",
     "ts-node": "^10.9.2",
     "typescript": "~6.0.3",
+    "vitest": "^4.1.12",
     "yarn": "^1.22.22"
   }
 }

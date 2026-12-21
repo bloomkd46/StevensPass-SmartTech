@@ -2,7 +2,7 @@
 <header class="navbar navbar-expand-lg bg-body-secondary">
   <div class="container-fluid">
     <span class="d-inline-block align-text-top" width="70" height="70"></span>
-    <a class="navbar-brand ps-2 text-center text-lg-start" routerLink="/">
+    <a class="ps-2 navbar-brand text-center text-lg-start" routerLink="/">
       <p class="h4" test-id="menubar">SmartTech<br> <span class="h5">for Stevens Pass</span></p>
     </a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar"
@@ -10,7 +10,7 @@
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="navbar">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0 nav nav-underline nav-fill w-100">
+      <ul class="mb-2 mb-lg-0 navbar-nav nav nav-underline nav-fill me-auto w-100">
         <li class="nav-item">
           <a class="nav-link" routerLinkActive="active" aria-current="page" routerLink="/" data-bs-toggle="collapse"
             data-bs-target=".navbar-collapse.show" [routerLinkActiveOptions]="{exact: true}">Home</a>
@@ -32,11 +32,12 @@
   <router-outlet></router-outlet>
 </section>
 <!-- Footer -->
-<footer class="bg-body-secondary py-3">
-  <div class="container  text-center">© 2026 SmartTech</div>
-  <div class="container  text-center">This site is not affiliated with Stevens Pass or Vail Resorts</div>
-  <div class="container text-center pb-3">
-    <a routerLink="/terms" class="text-muted me-3">Terms of Service</a>
+<footer class="py-3 bg-body-secondary">
+  <div class="container text-center">© 2026 SmartTech</div>
+  <div class="container text-muted text-center">Version {{ platformService.version }}</div>
+  <div class="container text-center">This site is not affiliated with Stevens Pass or Vail Resorts</div>
+  <div class="container pb-3 text-center">
+    <a routerLink="/terms" class="me-3 text-muted">Terms of Service</a>
     <a routerLink="/privacy" class="text-muted">Privacy Policy</a>
   </div>
 </footer>
