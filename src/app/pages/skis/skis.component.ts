@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, u
 import { form, FormField, required, validate, type FieldTree } from '@angular/forms/signals';
 import { RouterLink } from "@angular/router";
 import { metrics, Span, startInactiveSpan } from '@sentry/angular';
+import { ConversionService } from '../../services/conversion/conversion.service';
 import { ShoeType } from '../../services/conversion/conversions/boot-size';
 import { SkiConversionsService } from '../../services/ski-conversions/ski-conversions.service';
-import { ConversionService } from '../../services/conversion/conversion.service';
 
 @Component({
   selector: 'app-skis',
@@ -237,8 +237,8 @@ export class SkisComponent {
       return { errMsg: 'Skier code required', value: null, code: null };
     }
     let dimCode;
-    const weightDimCode = this.skiConversionService.dimCode.fromWeightRange(weightRange);
-    const heightDimCode = this.skiConversionService.dimCode.fromHeightRange(heightRange);
+    const weightDimCode = this.globalConversionService.dimCode.fromWeightRange(weightRange);
+    const heightDimCode = this.globalConversionService.dimCode.fromHeightRange(heightRange);
     const adjustments: string[] = [];
     if (weightDimCode === heightDimCode) {
       dimCode = weightDimCode;
@@ -259,15 +259,20 @@ export class SkisComponent {
       return { errMsg: `No dim code found for the given height/weight and boot length`, value: null, code: null };
     }
     if (parseInt(age) >= 50 || parseInt(age) < 10) {
-      dimCode = this.skiConversionService.dimCode.adjustCode(dimCode, -1);
+      dimCode = this.globalConversionService.dimCode.adjustCode(dimCode, -1);
       adjustments.push('Dim code adjusted for age');
     }
     if (!dimCode) {
       return { errMsg: `No dim code found after adjusting for age`, value: null, code: null };
     }
     if (skierCode !== '1') {
-      dimCode = this.skiConversionService.dimCode.adjustCode(dimCode, parseInt(skierCode) - 1);
-      adjustments.push(`Dim code adjusted for skier code ${skierCode}`);
+      if (skierCode === '3' && dimCode < 'D') {
+        dimCode = this.globalConversionService.dimCode.adjustCode(dimCode, 1);
+        adjustments.push(`Dim code limited to one adjustment due to the skiers weight being under 48lbs`);
+      } else {
+        dimCode = this.globalConversionService.dimCode.adjustCode(dimCode, parseInt(skierCode) - 1);
+        adjustments.push(`Dim code adjusted for skier code ${skierCode}`);
+      }
     }
     if (!dimCode) {
       return { errMsg: `No dim code found after adjusting for skier code`, value: null, code: null, adjustments };
