@@ -86,6 +86,19 @@
       </div> @if (releaseAccepted()) { <form>
         <div class="g-3">
           <div class="mb-2">
+            <label for="age" class="form-label h3">Skis:</label>
+            <div class="ms-5 text-start"> @for (length of skiLengths(); track $index) { <div class="form-check">
+                <input type="radio" class="form-check-input" [class.is-valid]="length.recommended" id="validationFormCheck3"
+                  name="radio-stacked" [checked]="length.recommended" >
+                <label class="form-check-label" for="validationFormCheck3">{{length.value}}</label>
+                <div class="my-0 valid-feedback">{{length.recommended}}</div>
+                <div class="my-0 text-warning">{{length.warning}}</div>
+              </div> } @if(!skiLengths()?.length){<div class="form-check">
+                <input type="radio" class="form-check-input is-invalid" id="validationFormCheck3" name="radio-stacked" required>
+                <label class="form-check-label" for="validationFormCheck3">Height required </label>
+              </div> } </div>
+          </div>
+          <div class="mb-2">
             <label for="age" class="form-label h3">Boots:</label>
             <div class="input-group has-validation">
               <div class="form-floating" [class.is-invalid]="bootSize().errMsg" [class.is-valid]="bootSize().value">
@@ -105,19 +118,6 @@
                 {{ bootSize().adjustments }}
               </div>
             </div>
-          </div>
-          <div class="mb-2">
-            <label for="age" class="form-label h3">Skis:</label>
-            <div class="ms-5 text-start"> @for (length of skiLengths(); track $index) { <div class="form-check">
-                <input type="radio" class="form-check-input" [class.is-valid]="length.recommended" id="validationFormCheck3"
-                  name="radio-stacked" [checked]="length.recommended" >
-                <label class="form-check-label" for="validationFormCheck3">{{length.value}}</label>
-                <div class="my-0 valid-feedback">{{length.recommended}}</div>
-                <div class="my-0 text-warning">{{length.warning}}</div>
-              </div> } @if(!skiLengths()?.length){<div class="form-check">
-                <input type="radio" class="form-check-input is-invalid" id="validationFormCheck3" name="radio-stacked" required>
-                <label class="form-check-label" for="validationFormCheck3">Height required </label>
-              </div> } </div>
           </div>
           <div class="mb-2">
             <label for="age" class="form-label h3">Dims:</label>
