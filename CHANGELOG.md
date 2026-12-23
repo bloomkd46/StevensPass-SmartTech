@@ -1,3 +1,11 @@
+## 1.4.1
+
+- Dim code adjustments for skier code 3 skiers under 48lbs now limits to one adjustment
+
+## 1.4.0
+
+- Added support for snowboards!
+
 ## 1.3.1
 
 - Resetting the form now auto scrolls back to the top of the form

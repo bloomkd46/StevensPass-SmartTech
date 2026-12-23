@@ -55,24 +55,30 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "1MB",
+                  "maximumWarning": "1.25MB",
                   "maximumError": "1.5MB"
                 },
                 {
                   "type": "anyComponentStyle",
                   "maximumWarning": "4kB",
-                  "maximumError": "8kB"
+                  "maximumError": "5kB"
                 },
                 {
                   "type": "anyScript",
-                  "maximumWarning": "700kB",
+                  "maximumWarning": "750kB",
                   "maximumError": "1MB"
                 },
                 {
                   "type": "bundle",
                   "name": "skis-component",
-                  "maximumWarning": "75kB",
-                  "maximumError": "100kB"
+                  "maximumWarning": "15kB",
+                  "maximumError": "50kB"
+                },
+                {
+                  "type": "bundle",
+                  "name": "boards-component",
+                  "maximumWarning": "15kB",
+                  "maximumError": "50kB"
                 }
               ],
               "outputHashing": "all"
