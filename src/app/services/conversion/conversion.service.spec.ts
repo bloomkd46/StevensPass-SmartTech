@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import bootSizeBootLength from '../../conversions/bootSize-bootLength.json';
 import releaseIndicators from '../../conversions/dim-value.json';
+import { ShoeType } from '../ski-conversions/conversions/boot-size';
 import { ConversionService } from './conversion.service';
-import { ShoeType } from './conversions/boot-size';
 import { releaseIndicatorRows, shoeSizeRows, typeOneSkiLengths } from './testing/rental-reference';
 import { schoolBootShells, schoolSkiLengths } from './testing/school-inventory';
 

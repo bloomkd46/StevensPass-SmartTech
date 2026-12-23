@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, u
 import { form, FormField, required, validate, type FieldTree } from '@angular/forms/signals';
 import { RouterLink } from "@angular/router";
 import { metrics, Span, startInactiveSpan } from '@sentry/angular';
-import { ConversionService } from '../../services/conversion/conversion.service';
-import { ShoeType } from '../../services/conversion/conversions/boot-size';
+import { ShoeType } from '../../services/ski-conversions/conversions/boot-size';
+import { SkiConversionsService } from '../../services/ski-conversions/ski-conversions.service';
 
 @Component({
   selector: 'app-skis',
@@ -13,7 +13,7 @@ import { ShoeType } from '../../services/conversion/conversions/boot-size';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SkisComponent {
-  private conversionService = inject(ConversionService);
+  private conversionService = inject(SkiConversionsService);
   private initialSkierModel = {
     age: '',
     heightRange: '',
