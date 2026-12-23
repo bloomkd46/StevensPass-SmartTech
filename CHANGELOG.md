@@ -1,3 +1,7 @@
+## 1.4.0
+
+- Added support for snowboards!
+
 ## 1.3.1
 
 - Resetting the form now auto scrolls back to the top of the form
