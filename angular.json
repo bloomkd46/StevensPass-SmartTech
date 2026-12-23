@@ -71,14 +71,14 @@
                 {
                   "type": "bundle",
                   "name": "skis-component",
-                  "maximumWarning": "75kB",
-                  "maximumError": "100kB"
+                  "maximumWarning": "15kB",
+                  "maximumError": "50kB"
                 },
                 {
                   "type": "bundle",
                   "name": "boards-component",
-                  "maximumWarning": "75kB",
-                  "maximumError": "100kB"
+                  "maximumWarning": "15kB",
+                  "maximumError": "50kB"
                 }
               ],
               "outputHashing": "all"
