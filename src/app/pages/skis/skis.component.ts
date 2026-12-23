@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, u
 import { form, FormField, required, validate, type FieldTree } from '@angular/forms/signals';
 import { RouterLink } from "@angular/router";
 import { metrics, Span, startInactiveSpan } from '@sentry/angular';
-import { ShoeType } from '../../services/ski-conversions/conversions/boot-size';
+import { ShoeType } from '../../services/conversion/conversions/boot-size';
 import { SkiConversionsService } from '../../services/ski-conversions/ski-conversions.service';
+import { ConversionService } from '../../services/conversion/conversion.service';
 
 @Component({
   selector: 'app-skis',
@@ -13,7 +14,8 @@ import { SkiConversionsService } from '../../services/ski-conversions/ski-conver
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SkisComponent {
-  private conversionService = inject(SkiConversionsService);
+  private skiConversionService = inject(SkiConversionsService);
+  private globalConversionService = inject(ConversionService);
   private initialSkierModel = {
     age: '',
     heightRange: '',
@@ -62,13 +64,13 @@ export class SkisComponent {
 
   public ageOptions = Array.from({ length: 12 }, (_, i) => i + 3); // Generates ages from 3 to 14
 
-  public heightRanges: string[] = this.conversionService.getHeightRanges(); // Initialize as an empty array
-  private heightOptions: string[] = this.conversionService.getHeights(); // Initialize as an empty array
-  public weightRanges: string[] = this.conversionService.getWeightRanges(); // Initialize as an empty array
+  public heightRanges: string[] = this.globalConversionService.getHeightRanges(); // Initialize as an empty array
+  private heightOptions: string[] = this.skiConversionService.getHeights(); // Initialize as an empty array
+  public weightRanges: string[] = this.globalConversionService.getWeightRanges(); // Initialize as an empty array
 
   public shoeSizes = computed(() => {
     const shoeType = this.skierForm.shoeType().value();
-    return untracked(() => this.conversionService.getShoeSizes(shoeType)); // Ensure this computed property updates when shoeType is touched
+    return untracked(() => this.globalConversionService.getShoeSizes(shoeType)); // Ensure this computed property updates when shoeType is touched
   }); // Computed property for shoe sizes
 
   private formComplete = computed(() => {
@@ -131,11 +133,11 @@ export class SkisComponent {
     const shoeSize = this.skierForm.shoeSize().value();
     const shoeType = this.skierForm.shoeType().value();
     if (shoeSize && shoeType) {
-      const bootSize = this.conversionService.bootSize.fromShoeSize(shoeSize, shoeType);
+      const bootSize = this.globalConversionService.bootSize.fromShoeSize(shoeSize, shoeType);
       if (bootSize === null) {
         return { value: null, errMsg: `Couldn't find a boot to fit size ${shoeSize} ${shoeType}` };
       }
-      const nearestBootSize = this.conversionService.bootLength.findNearestBootSize(bootSize);
+      const nearestBootSize = this.skiConversionService.bootLength.findNearestBootSize(bootSize);
       if (nearestBootSize === null) {
         return { value: null, errMsg: `Couldn't find a boot compatible with size ${bootSize}` };
       }
@@ -150,7 +152,7 @@ export class SkisComponent {
   public bootLength = computed(() => {
     const bootSizeValue = this.bootSize().value;
     if (bootSizeValue !== null) {
-      const bootLength = this.conversionService.bootLength.fromBootSize(bootSizeValue.toString());
+      const bootLength = this.skiConversionService.bootLength.fromBootSize(bootSizeValue.toString());
       return bootLength !== null ? bootLength : null;
     }
     return null;
@@ -162,7 +164,7 @@ export class SkisComponent {
     if (heightRange) {
       let lengths: { value: string | null, recommended?: string, warning?: string; }[] = [];
 
-      const lengthOptions = this.conversionService.skiLength.fromHeightRange(heightRange);
+      const lengthOptions = this.skiConversionService.skiLength.fromHeightRange(heightRange);
       if (lengthOptions?.length) {
         lengths = lengthOptions.map<{ value: string | null, recommended?: string; }>(length => ({ value: length.toString() }));
         if (this.skierForm.skierCode().value() !== '1') {
@@ -170,7 +172,7 @@ export class SkisComponent {
         } else if (lengthOptions.length === 1) {
           lengths[0].recommended = 'Only compatible ski length for this height range'; // Recommend the only compatible ski length for beginner skiers
         } else {
-          const fullOverlapLengths = this.conversionService.skiLength.fromHeightRange(heightRange, 'full');
+          const fullOverlapLengths = this.skiConversionService.skiLength.fromHeightRange(heightRange, 'full');
           if (fullOverlapLengths?.length === 1) {
             lengths = lengths.map(length => {
               if (fullOverlapLengths.includes(Number(length.value))) {
@@ -179,7 +181,7 @@ export class SkisComponent {
               return length;
             });
           } else if (!fullOverlapLengths?.length) {
-            const partialOverlapLengths = this.conversionService.skiLength.fromHeightRange(heightRange, 'partial');
+            const partialOverlapLengths = this.skiConversionService.skiLength.fromHeightRange(heightRange, 'partial');
             if (partialOverlapLengths?.length === 1) {
               lengths = lengths.map(length => {
                 if (partialOverlapLengths.includes(Number(length.value))) {
@@ -192,24 +194,24 @@ export class SkisComponent {
 
         }
       } else {
-        const lowerHeightRange = this.conversionService.getHeightRanges()[this.conversionService.getHeightRanges().indexOf(heightRange) - 1];
+        const lowerHeightRange = this.globalConversionService.getHeightRanges()[this.globalConversionService.getHeightRanges().indexOf(heightRange) - 1];
         if (lowerHeightRange) {
-          const lowerLengthOptions = this.conversionService.skiLength.fromHeightRange(lowerHeightRange);
+          const lowerLengthOptions = this.skiConversionService.skiLength.fromHeightRange(lowerHeightRange);
           if (lowerLengthOptions?.length) {
             lengths.push({ value: lowerLengthOptions[lowerLengthOptions.length - 1].toString(), warning: `No compatible ski lengths for this height range. This is the closest size down` });
           }
         }
 
-        const higherHeightRange = this.conversionService.getHeightRanges()[this.conversionService.getHeightRanges().indexOf(heightRange) + 1];
+        const higherHeightRange = this.globalConversionService.getHeightRanges()[this.globalConversionService.getHeightRanges().indexOf(heightRange) + 1];
         if (higherHeightRange) {
-          const higherLengthOptions = this.conversionService.skiLength.fromHeightRange(higherHeightRange);
+          const higherLengthOptions = this.skiConversionService.skiLength.fromHeightRange(higherHeightRange);
           if (higherLengthOptions?.length) {
             lengths.push({ value: higherLengthOptions[0].toString(), warning: `No compatible ski lengths for this height range. This is the closest size up` });
           }
         }
       }
       if (lengths.length > 1) {
-        lengths = lengths.map(length => ({ ...length, value: `${length.value} (${this.conversionService.skiLength.toHeight(Number(length.value))})` }));
+        lengths = lengths.map(length => ({ ...length, value: `${length.value} (${this.skiConversionService.skiLength.toHeight(Number(length.value))})` }));
       }
       return lengths.length > 0 ? lengths : null;
     }
@@ -235,8 +237,8 @@ export class SkisComponent {
       return { errMsg: 'Skier code required', value: null, code: null };
     }
     let dimCode;
-    const weightDimCode = this.conversionService.dimCode.fromWeightRange(weightRange);
-    const heightDimCode = this.conversionService.dimCode.fromHeightRange(heightRange);
+    const weightDimCode = this.skiConversionService.dimCode.fromWeightRange(weightRange);
+    const heightDimCode = this.skiConversionService.dimCode.fromHeightRange(heightRange);
     const adjustments: string[] = [];
     if (weightDimCode === heightDimCode) {
       dimCode = weightDimCode;
@@ -252,25 +254,25 @@ export class SkisComponent {
       dimCode = weightDimCode || heightDimCode;
     }
 
-    const dimSubCode = this.conversionService.dimSubCode.fromBootLength(bootLength.toString());
+    const dimSubCode = this.skiConversionService.dimSubCode.fromBootLength(bootLength.toString());
     if (!dimCode || !dimSubCode) {
       return { errMsg: `No dim code found for the given height/weight and boot length`, value: null, code: null };
     }
     if (parseInt(age) >= 50 || parseInt(age) < 10) {
-      dimCode = this.conversionService.dimCode.adjustCode(dimCode, -1);
+      dimCode = this.skiConversionService.dimCode.adjustCode(dimCode, -1);
       adjustments.push('Dim code adjusted for age');
     }
     if (!dimCode) {
       return { errMsg: `No dim code found after adjusting for age`, value: null, code: null };
     }
     if (skierCode !== '1') {
-      dimCode = this.conversionService.dimCode.adjustCode(dimCode, parseInt(skierCode) - 1);
+      dimCode = this.skiConversionService.dimCode.adjustCode(dimCode, parseInt(skierCode) - 1);
       adjustments.push(`Dim code adjusted for skier code ${skierCode}`);
     }
     if (!dimCode) {
       return { errMsg: `No dim code found after adjusting for skier code`, value: null, code: null, adjustments };
     }
-    const dimValue = this.conversionService.dimValue.fromCodes(dimCode, dimSubCode.toString());
+    const dimValue = this.skiConversionService.dimValue.fromCodes(dimCode, dimSubCode.toString());
     if (!dimValue) {
       return { errMsg: `No dim value found for the dim code `, code: dimCode + dimSubCode, value: null, adjustments };
     }
